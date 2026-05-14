@@ -1,0 +1,42 @@
+-- 1. Таблица Поставщики
+CREATE TABLE Suppliers (
+    supplier_id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    phone VARCHAR(50),
+    address TEXT
+);
+
+-- 2. Таблица Товары
+CREATE TABLE Products (
+    product_id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    category VARCHAR(100),
+    stock_quantity INT DEFAULT 0, -- Остаток на складе
+    sale_price DECIMAL(10, 2) DEFAULT 0 -- Учетная цена (закупка + 15%)
+);
+
+-- 3. Таблица Приходные накладные
+CREATE TABLE Invoices (
+    invoice_id SERIAL PRIMARY KEY,
+    supplier_id INT REFERENCES Suppliers(supplier_id) ON DELETE CASCADE,
+    invoice_date DATE DEFAULT CURRENT_DATE,
+    total_amount DECIMAL(10, 2) DEFAULT 0,
+    is_paid BOOLEAN DEFAULT FALSE
+);
+
+-- 4. Таблица Состав накладной (связывает товары и накладные)
+CREATE TABLE Invoice_Items (
+    item_id SERIAL PRIMARY KEY,
+    invoice_id INT REFERENCES Invoices(invoice_id) ON DELETE CASCADE,
+    product_id INT REFERENCES Products(product_id) ON DELETE CASCADE,
+    quantity INT NOT NULL,
+    purchase_price DECIMAL(10, 2) NOT NULL -- Цена, по которой купили сейчас
+);
+
+-- 5. Таблица Платежи (для реализации частичной оплаты)
+CREATE TABLE Payments (
+    payment_id SERIAL PRIMARY KEY,
+    invoice_id INT REFERENCES Invoices(invoice_id) ON DELETE CASCADE,
+    payment_date DATE DEFAULT CURRENT_DATE,
+    amount_paid DECIMAL(10, 2) NOT NULL
+);
